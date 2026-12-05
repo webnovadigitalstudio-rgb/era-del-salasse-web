@@ -1,0 +1,5 @@
+_fonts/
+_previsualitzacio/
+.claude/
+__pycache__/
+*.blend1

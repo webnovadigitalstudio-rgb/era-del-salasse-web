@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/pagina.html"
+        ],
+        "createdAt": "2026-12-05T15:38:06.726Z",
+        "reason": "Claude: src/srcset are injected by build.py from {{IMG:nom}} macros; built index.html has real src"
+      }
+    ]
+  }
+}
