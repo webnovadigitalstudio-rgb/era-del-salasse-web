@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-05T15:38:06.726Z",
         "reason": "Claude: src/srcset are injected by build.py from {{IMG:nom}} macros; built index.html has real src"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/pagina.html"
+        ],
+        "createdAt": "2026-12-05T16:01:39.733Z",
+        "reason": "Claude: headings use clamp() sizes from estil.css (h1 up to 8.4rem, .titol up to 4.6rem vs ~1.1rem body); template scan cannot resolve them"
       }
     ]
   }
