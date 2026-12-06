@@ -94,9 +94,9 @@ em { font-style: italic; }
 /* ---------------------------------------------------------------- capçalera */
 .cap {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 1.5rem;
-  padding: .9rem clamp(1.2rem, 3vw, 2.5rem); transition: transform .5s var(--ease), background .4s, padding .4s;
+  padding: .9rem clamp(1.2rem, 3vw, 2.5rem); transition: transform .5s var(--ease), background .4s;
 }
-.cap.amb-fons { background: rgba(18, 13, 10, .82); backdrop-filter: blur(12px); padding-block: .6rem; border-bottom: 1px solid var(--linia); }
+.cap.amb-fons { background: rgba(18, 13, 10, .82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linia); }
 .cap.amagat { transform: translateY(-110%); }
 .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; margin-right: auto; }
 .marca-segell { width: 40px; height: 40px; fill: none; stroke: var(--ambre); stroke-width: 1.6; stroke-linecap: round; }
