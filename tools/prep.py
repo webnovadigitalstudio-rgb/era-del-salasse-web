@@ -38,3 +38,12 @@ for nom, (font, retall, amplades) in IMATGES.items():
         desti = OUT / f'{nom}-{a}.webp'
         r.save(desti, 'WEBP', quality=80, method=6)
         print(desti.name, r.size)
+
+# imatge per compartir (og:image), 1200x630, de la terrassa
+im = Image.open(F / 'gmaps' / 'g0.jpg').convert('RGB')
+w, h = im.size
+cw = min(w, round(h * 1200 / 630))
+x0 = (w - cw) // 2
+og = im.crop((x0, 0, x0 + cw, round(cw * 630 / 1200))).resize((1200, 630), Image.LANCZOS)
+og.save(OUT / 'og.jpg', 'JPEG', quality=84, optimize=True, progressive=True)
+print('og.jpg', og.size)

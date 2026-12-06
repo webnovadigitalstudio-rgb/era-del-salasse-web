@@ -56,10 +56,14 @@
 </header>
 
 <main>
-<!-- HERO: vol de càmera per sobre de la taula, lligat a l'scroll -->
+<!-- HERO: la terrassa i, en baixar, l'era (un cercle) que s'obre amb una pizza -->
 <section class="hero" id="inici" data-hero>
   <div class="hero-escena">
-    <canvas class="hero-canvas" data-seq="{{R}}assets/seq/" data-frames="150" aria-hidden="true"></canvas>
+    <div class="hero-fotos" aria-hidden="true">
+      <div class="hero-foto hero-foto-a"><img {{IMG:terrassa}} sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
+      <div class="hero-foto hero-foto-b"><img {{IMG:ou-com-balla}} sizes="100vw" alt="" decoding="async"></div>
+      <div class="hero-anell"></div>
+    </div>
     <div class="hero-vel" aria-hidden="true"></div>
     <div class="hero-text">
       <div class="hero-pas is-actiu" data-pas="0">
@@ -375,7 +379,7 @@
       <a href="https://www.facebook.com/PizzeriaLEraDelSalasse" target="_blank" rel="noopener">{{I:facebook-logo}} Facebook</a></p>
     </div>
   </div>
-  <p class="peu-credits">[[Models 3D de l'animació: «Pizza» de Rigsters, «Pizza» d'ardyfaizal i «Margherita Pizza» de Zios (Sketchfab, CC BY 4.0). Textures de Poly Haven (CC0).||Modelos 3D de la animación: «Pizza» de Rigsters, «Pizza» de ardyfaizal y «Margherita Pizza» de Zios (Sketchfab, CC BY 4.0). Texturas de Poly Haven (CC0).]] © <span data-any>2026</span> L'Era del Salasse</p>
+  <p class="peu-credits">© <span data-any>2026</span> L'Era del Salasse</p>
 </footer>
 
 <a class="truca-mobil" href="tel:+34973676078">{{I:phone}} <span data-estat-curt>[[Truca||Llama]]</span> · 973 676 078</a>

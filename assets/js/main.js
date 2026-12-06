@@ -139,76 +139,15 @@
   setInterval(actualitzaEstat, 60000);
   $$('[data-any]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 
-  /* ------------------------------------------------------------ HERO: seqüència de fotogrames */
+  /* ------------------------------------------------------------ HERO: fotos de la casa */
   const hero = $('[data-hero]');
-  const canvas = $('.hero-canvas');
-  const ctx = canvas ? canvas.getContext('2d') : null;
   const MOBIL = window.matchMedia('(max-width: 860px)').matches;
-  const N = MOBIL ? 75 : 150;
-  const BASE = canvas ? canvas.dataset.seq + (MOBIL ? 'm/' : 'd/') : '';
-  const frames = new Array(N);
-  const carregat = new Array(N).fill(false);
-  let actual = 0;
-  let dibuixat = -1;
-
-  function ajustaCanvas() {
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(canvas.clientWidth * dpr);
-    const h = Math.round(canvas.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dibuixat = -1; }
-  }
-  function mesProper(i) {
-    if (carregat[i]) return i;
-    for (let d = 1; d < N; d++) {
-      if (i - d >= 0 && carregat[i - d]) return i - d;
-      if (i + d < N && carregat[i + d]) return i + d;
-    }
-    return -1;
-  }
-  function dibuixa(i) {
-    if (!ctx) return;
-    const k = mesProper(Math.max(0, Math.min(N - 1, Math.round(i))));
-    if (k < 0 || k === dibuixat) return;
-    const img = frames[k];
-    const cw = canvas.width, ch = canvas.height;
-    const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    // en vertical la càmera es desplaça cap a la pizza de la dreta, que és la que llueix més al final
-    const p = k / (N - 1);
-    const fx = cw < ch ? 0.5 + 0.22 * p * p * (3 - 2 * p) : 0.5;
-    ctx.drawImage(img, (cw - w) * fx, (ch - h) / 2, w, h);
-    dibuixat = k;
-  }
-  function carregaFrame(i) {
-    return new Promise((res) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => { frames[i] = img; carregat[i] = true; if (Math.abs(i - actual) < Math.abs(dibuixat - actual) || dibuixat < 0) { dibuixat = -1; dibuixa(actual); } res(true); };
-      img.onerror = () => res(false);
-      img.src = BASE + String(i + 1).padStart(4, '0') + '.webp';
-    });
-  }
-  async function carregaResta(primer) {
-    // de gruixut a fi: primer un de cada 16, després 8, 4, 2 i 1
-    const ordre = [];
-    const vist = new Set([primer]);
-    for (const pas of [16, 8, 4, 2, 1]) {
-      for (let i = 0; i < N; i += pas) if (!vist.has(i)) { vist.add(i); ordre.push(i); }
-    }
-    if (!vist.has(N - 1)) ordre.unshift(N - 1);
-    let idx = 0;
-    const treballador = async () => { while (idx < ordre.length) await carregaFrame(ordre[idx++]); };
-    await Promise.all([treballador(), treballador(), treballador(), treballador()]);
-  }
-  const primerFrame = canvas ? (MOTION ? 0 : N - 1) : -1;
-  const llestHero = canvas
-    ? carregaFrame(primerFrame).then(() => { ajustaCanvas(); actual = primerFrame; dibuixa(actual); })
-    : Promise.resolve();
-  if (canvas) {
-    window.addEventListener('resize', () => { ajustaCanvas(); dibuixa(actual); });
-    if (MOTION) llestHero.then(() => carregaResta(primerFrame));
-  }
+  const fotoA = $('.hero-foto-a img');
+  const fotoB = $('.hero-foto-b');
+  const anell = $('.hero-anell');
+  const imatgeLlesta = (img) => (!img ? Promise.resolve() : img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; }))
+    .then(() => (img && img.decode ? img.decode().catch(() => {}) : null));
+  const llestHero = imatgeLlesta(fotoA);
 
   /* ------------------------------------------------------------ càrrega */
   const carrega = $('.carrega');
@@ -251,17 +190,52 @@
     gsap.set(pasos, { autoAlpha: 0 });
     gsap.set(pasos[0], { autoAlpha: 1 });
     pasos.forEach((p) => p.classList.remove('is-actiu'));
-    const estat = { f: 0 };
+    // l'era: un cercle que s'obre sobre la terrassa i deixa veure una pizza, fins a omplir la pantalla
+    const W = () => hero.clientWidth;
+    const H = () => window.innerHeight;
+    const cx = () => W() * (MOBIL ? 0.5 : 0.7);
+    const cy = () => H() * (MOBIL ? 0.36 : 0.46);
+    const rPetit = () => (MOBIL ? Math.min(W() * 0.4, H() * 0.22) : Math.min(H() * 0.34, W() * 0.24));
+    const rGran = () => Math.hypot(Math.max(cx(), W() - cx()), Math.max(cy(), H() - cy())) + 20;
+    // on cau la pizza dins la foto (object-fit: cover), per centrar-la dins el cercle
+    const imgB = fotoB ? fotoB.querySelector('img') : null;
+    const geoB = () => {
+      const iw = (imgB && imgB.naturalWidth) || 1, ih = (imgB && imgB.naturalHeight) || 1;
+      const k = Math.max(W() / iw, H() / ih);
+      const dw = iw * k, dh = ih * k;
+      return { dw, px: (W() - dw) / 2 + 0.52 * dw, py: (H() - dh) / 2 + 0.42 * dh };
+    };
+    const s0 = () => (2 * rPetit()) / (0.8 * geoB().dw);
+    const cercle = { r: 0 };
+    const pintaCercle = () => {
+      const r = Math.max(0, cercle.r);
+      if (fotoB) fotoB.style.clipPath = `circle(${r.toFixed(1)}px at ${cx().toFixed(1)}px ${cy().toFixed(1)}px)`;
+      if (anell) Object.assign(anell.style, { left: cx() + 'px', top: cy() + 'px', width: 2 * r + 'px', height: 2 * r + 'px' });
+    };
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: hero, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * (MOBIL ? 2.6 : 3.2)),
         pin: true, scrub: 0.6, invalidateOnRefresh: true,
         onUpdate: (st) => gsap.set('[data-hero-progres]', { scaleX: st.progress }),
-        onRefresh: (st) => { fiHero = st.end; },
+        onRefresh: (st) => { fiHero = st.end; pintaCercle(); },
       },
     });
-    tl.to(estat, { f: N - 1, duration: 1, onUpdate: () => { actual = estat.f; dibuixa(actual); } }, 0);
+    // la terrassa s'acosta a poc a poc i s'enfosqueix quan s'obre el cercle
+    tl.fromTo(fotoA, { scale: 1.02 }, { scale: 1.22, duration: 0.75 }, 0)
+      .fromTo(fotoA, { filter: 'brightness(1) saturate(1)' }, { filter: 'brightness(0.55) saturate(0.85)', duration: 0.12 }, 0.26)
+      // s'obre l'era amb la pizza que gira fins a quedar-se quieta
+      .to(cercle, { r: rPetit, duration: 0.14, ease: 'power2.out', onUpdate: pintaCercle }, 0.27)
+      .fromTo(anell, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.27)
+      .fromTo(imgB, {
+        x: () => cx() - geoB().px, y: () => cy() - geoB().py, transformOrigin: () => `${geoB().px}px ${geoB().py}px`,
+        scale: () => s0() * 1.3, rotate: -20,
+      }, { scale: s0, rotate: 0, duration: 0.3, ease: 'power1.out' }, 0.27)
+      // i acaba ocupant tota la pantalla
+      .to(cercle, { r: rGran, duration: 0.16, ease: 'power2.in', onUpdate: pintaCercle }, 0.58)
+      .to(imgB, { x: 0, y: 0, scale: 1, duration: 0.16, ease: 'power2.in' }, 0.58)
+      .to(anell, { autoAlpha: 0, duration: 0.08 }, 0.66)
+      .to(imgB, { scale: 1.1, duration: 0.23 }, 0.77);
     const surt = (el, at) => tl.to(el, { autoAlpha: 0, y: -40, duration: 0.07, ease: 'power1.in' }, at);
     const entra = (el, at) => tl.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08, ease: 'power2.out' }, at);
     surt(pasos[0], 0.2);
@@ -269,8 +243,10 @@
     surt(pasos[1], 0.56);
     entra(pasos[2], 0.68);
     tl.to('.hero-scroll', { autoAlpha: 0, duration: 0.05 }, 0.08);
+    pintaCercle();
+    window.addEventListener('resize', pintaCercle);
   } else if (hero) {
-    // sense moviment: l'última imatge (les tres pizzes) i els botons al primer text
+    // sense moviment: la terrassa i els botons al primer text
     const acc = $('.hero-accions');
     if (acc && pasos[0]) pasos[0].appendChild(acc);
   }
